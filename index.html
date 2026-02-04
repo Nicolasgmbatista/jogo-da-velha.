@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jogo da Velha Simples</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #222;
+    color: #eee;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+  }
+  h1 {
+    margin-bottom: 20px;
+  }
+  #tabuleiro {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    grid-template-rows: repeat(3, 100px);
+    gap: 10px;
+  }
+  .celula {
+    background: #444;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 3rem;
+    cursor: pointer;
+    user-select: none;
+    border-radius: 8px;
+    transition: background 0.3s;
+  }
+  .celula:hover {
+    background: #666;
+  }
+  #status {
+    margin-top: 20px;
+    font-size: 1.2rem;
+  }
+  #reiniciar {
+    margin-top: 15px;
+    padding: 10px 25px;
+    font-size: 1rem;
+    background: #ff5722;
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    cursor: pointer;
+  }
+  #reiniciar:hover {
+    background: #ff784e;
+  }
+</style>
+</head>
+<body>
+
+<h1>Jogo da Velha</h1>
+<div id="tabuleiro">
+  <div class="celula" data-index="0"></div>
+  <div class="celula" data-index="1"></div>
+  <div class="celula" data-index="2"></div>
+  <div class="celula" data-index="3"></div>
+  <div class="celula" data-index="4"></div>
+  <div class="celula" data-index="5"></div>
+  <div class="celula" data-index="6"></div>
+  <div class="celula" data-index="7"></div>
+  <div class="celula" data-index="8"></div>
+</div>
+
+<div id="status">Jogador atual: X</div>
+<button id="reiniciar">Reiniciar Jogo</button>
+
+<script>
+  const celulas = document.querySelectorAll('.celula');
+  const status = document.getElementById('status');
+  const reiniciarBtn = document.getElementById('reiniciar');
+
+  let tabuleiro = ['', '', '', '', '', '', '', '', ''];
+  let jogadorAtual = 'X';
+  let jogoAtivo = true;
+
+  const combinacoesVitoria = [
+    [0,1,2], [3,4,5], [6,7,8], // linhas
+    [0,3,6], [1,4,7], [2,5,8], // colunas
+    [0,4,8], [2,4,6]           // diagonais
+  ];
+
+  function checarVitoria() {
+    for (const combinacao of combinacoesVitoria) {
+      const [a, b, c] = combinacao;
+      if (tabuleiro[a] && tabuleiro[a] === tabuleiro[b] && tabuleiro[a] === tabuleiro[c]) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function checarEmpate() {
+    return tabuleiro.every(celula => celula !== '');
+  }
+
+  function atualizarStatus(msg) {
+    status.textContent = msg;
+  }
+
+  function jogar(indice) {
+    if (!jogoAtivo) return;
+    if (tabuleiro[indice] !== '') return;
+
+    tabuleiro[indice] = jogadorAtual;
+    celulas[indice].textContent = jogadorAtual;
+
+    if (checarVitoria()) {
+      atualizarStatus(`Jogador ${jogadorAtual} venceu! 🎉`);
+      jogoAtivo = false;
+      return;
+    }
+
+    if (checarEmpate()) {
+      atualizarStatus('Empate! 🤝');
+      jogoAtivo = false;
+      return;
+    }
+
+    jogadorAtual = jogadorAtual === 'X' ? 'O' : 'X';
+    atualizarStatus(`Jogador atual: ${jogadorAtual}`);
+  }
+
+  celulas.forEach(celula => {
+    celula.addEventListener('click', () => {
+      jogar(parseInt(celula.getAttribute('data-index')));
+    });
+  });
+
+  reiniciarBtn.addEventListener('click', () => {
+    tabuleiro.fill('');
+    celulas.forEach(celula => celula.textContent = '');
+    jogadorAtual = 'X';
+    jogoAtivo = true;
+    atualizarStatus(`Jogador atual: ${jogadorAtual}`);
+  });
+</script>
+
+</body>
+</html>
